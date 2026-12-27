@@ -1,0 +1,27 @@
+{
+  "name": "nexus-plm-enterprise-dashboard",
+  "version": "2.0.0",
+  "description": "Full-Stack Enterprise PLM & CAx Operations Command Center Dashboard (Node.js, Express, REST API, SVG Data Visualization)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "plm",
+    "cax",
+    "enterprise-dashboard",
+    "express",
+    "fullstack",
+    "teamcenter",
+    "catia",
+    "analytics"
+  ],
+  "author": "Personal Engineering Project",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  }
+}

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusPLM - Enterprise PLM &amp; CAx Operations Command Center</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="NexusPLM Enterprise PLM & CAx Operations Command Center featuring live engineering project tracking (AWC, TCE Sunset, MPP, PR), CATIA in PLM integration, support TMS analytics, global site telemetry, and technology roadmap.">
+    <meta name="keywords" content="NexusPLM, Enterprise PLM, CAx Command Center, Control Tower, Teamcenter, AWC, TCE Sunset, MPP, PR, CATIA in PLM">
+
+    <!-- Remix Icon CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!-- Custom CSS Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Chart.js Library (Local + CDN Fallback) -->
+    <script src="js/chart.min.js"></script>
+    <script>
+        if (typeof Chart === 'undefined') {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js"><\/script>');
+        }
+    </script>
+</head>
+<body>
+
+    <!-- ==========================================================================
+         VIEW 1: STANDALONE ENTERPRISE SSO LOGIN PAGE
+         ========================================================================== -->
+    <div id="loginViewPage" class="login-view-page" style="display: none;">
+        <div class="login-auth-card">
+
+            <div class="login-brand-header">
+                <div class="login-brand-logo">
+                    <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="40" height="40" rx="10" fill="url(#nexusLogoGrad)"/>
+                        <path d="M20 7L31 13.5V26.5L20 33L9 26.5V13.5L20 7Z" stroke="white" stroke-width="2.2" stroke-linejoin="round"/>
+                        <path d="M20 7V20M20 20L31 13.5M20 20L9 13.5M20 20V33" stroke="#38BDF8" stroke-width="1.8" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="nexusLogoGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#1D4ED8"/>
+                                <stop offset="1" stop-color="#06B6D4"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span style="font-size: 1.4rem; font-weight: 900; letter-spacing: 1.5px; color: #fff;">NEXUS<span style="color: var(--primary-cyan);">PLM</span></span>
+                </div>
+                <div style="font-size: 0.72rem; color: var(--primary-cyan); text-transform: uppercase; font-weight: 800; letter-spacing: 1.5px;">GLOBAL ENGINEERING SYSTEMS</div>
+                <h2 style="font-size: 1.4rem; font-weight: 800; margin-top: 0.5rem; color: var(--text-primary);">PLM CAx Enterprise OS</h2>
+                <p style="font-size: 0.8rem; color: var(--text-secondary);">Sign in with your Enterprise Single Sign-On (SSO)</p>
+            </div>
+
+            <!-- FORM 1: LOGIN CARD -->
+            <div id="loginFormContainer">
+                <form onsubmit="App.handleLogin(event)">
+                    <div class="login-form-group">
+                        <label class="login-label">Username / Enterprise Email</label>
+                        <div class="login-input-wrapper">
+                            <i class="ri-mail-line"></i>
+                            <input type="email" id="loginEmail" class="login-input-field" placeholder="admin@nexusplm.io" value="admin@nexusplm.io" required />
+                        </div>
+                    </div>
+
+                    <div class="login-form-group">
+                        <label class="login-label">Password</label>
+                        <div class="login-input-wrapper">
+                            <i class="ri-lock-password-line"></i>
+                            <input type="password" id="loginPassword" class="login-input-field" placeholder="••••••••••••" value="NexusPLM@2026" required />
+                        </div>
+                    </div>
+
+                    <div class="login-options-row">
+                        <label style="display: flex; align-items: center; gap: 0.4rem; color: var(--text-secondary); cursor: pointer;">
+                            <input type="checkbox" checked style="accent-color: var(--brand-blue);" /> Remember session
+                        </label>
+                        <span class="forgot-btn" onclick="App.showForgotPasswordCard()">Forgot Password?</span>
+                    </div>
+
+                    <div id="loginErrorMessage" style="display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: var(--accent-red); padding: 0.65rem; border-radius: 6px; font-size: 0.8rem; margin-bottom: 1rem; text-align: center;"></div>
+
+                    <button type="submit" class="btn-login-submit">
+                        <i class="ri-shield-keyhole-line"></i> Sign In to NexusPLM
+                    </button>
+                </form>
+
+                <div class="login-credentials-hint">
+                    <div style="font-weight: 700; color: var(--primary-cyan); margin-bottom: 0.25rem;"><i class="ri-key-2-line"></i> Demo Enterprise Credentials:</div>
+                    <div><strong>Username:</strong> <code style="color: #fff;">admin@nexusplm.io</code></div>
+                    <div><strong>Password:</strong> <code style="color: #fff;">NexusPLM@2026</code></div>
+                </div>
+            </div>
+
+            <!-- FORM 2: FORGOT PASSWORD CARD -->
+            <div id="forgotPasswordContainer" style="display: none;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.3rem;"><i class="ri-lock-unlock-line" style="color: var(--accent-orange);"></i> Password Recovery</h3>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 1.25rem;">Enter your registered enterprise email address to receive a password reset OTP verification code.</p>
+
+                <form onsubmit="App.handleForgotPassword(event)">
+                    <div class="login-form-group">
+                        <label class="login-label">Registered Enterprise Email</label>
+                        <div class="login-input-wrapper">
+                            <i class="ri-mail-send-line"></i>
+                            <input type="email" id="forgotEmail" class="login-input-field" placeholder="admin@nexusplm.io" value="admin@nexusplm.io" required />
+                        </div>
+                    </div>
+
+                    <div id="forgotMessage" style="display: none; font-size: 0.8rem; margin-bottom: 1rem; text-align: center;"></div>
+
+                    <button type="submit" class="btn-login-submit" style="background: linear-gradient(135deg, var(--accent-purple), var(--primary-blue));">
+                        <i class="ri-send-plane-line"></i> Send Reset OTP Code
+                    </button>
+                </form>
+
+                <div style="text-align: center; margin-top: 1.25rem;">
+                    <span class="forgot-btn" onclick="App.showLoginFormCard()"><i class="ri-arrow-left-line"></i> Back to Sign In</span>
+                </div>
+            </div>
+
+            <!-- FORM 3: RESET PASSWORD OTP CONFIRM CARD -->
+            <div id="resetPasswordContainer" style="display: none;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.3rem;"><i class="ri-checkbox-circle-line" style="color: var(--accent-green);"></i> Set New Password</h3>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 1.25rem;">Enter the verification code sent to your email along with your new password.</p>
+
+                <form onsubmit="App.handleResetPassword(event)">
+                    <input type="hidden" id="resetEmail" />
+
+                    <div class="login-form-group">
+                        <label class="login-label">OTP Verification Code (Sent to Email)</label>
+                        <div class="login-input-wrapper">
+                            <i class="ri-key-line"></i>
+                            <input type="text" id="resetOtpInput" class="login-input-field" placeholder="789012" value="789012" required />
+                        </div>
+                    </div>
+
+                    <div class="login-form-group">
+                        <label class="login-label">New Password</label>
+                        <div class="login-input-wrapper">
+                            <i class="ri-lock-password-line"></i>
+                            <input type="password" id="newPassword" class="login-input-field" placeholder="New password..." value="NexusPLM@2026" required />
+                        </div>
+                    </div>
+
+                    <div class="login-form-group">
+                        <label class="login-label">Confirm New Password</label>
+                        <div class="login-input-wrapper">
+                            <i class="ri-lock-check-line"></i>
+                            <input type="password" id="confirmPassword" class="login-input-field" placeholder="Confirm new password..." value="NexusPLM@2026" required />
+                        </div>
+                    </div>
+
+                    <div id="resetMessage" style="display: none; font-size: 0.8rem; margin-bottom: 1rem; text-align: center;"></div>
+
+                    <button type="submit" class="btn-login-submit" style="background: linear-gradient(135deg, var(--accent-green), var(--primary-cyan));">
+                        <i class="ri-check-double-line"></i> Save New Password &amp; Sign In
+                    </button>
+                </form>
+
+                <div style="text-align: center; margin-top: 1.25rem;">
+                    <span class="forgot-btn" onclick="App.showLoginFormCard()"><i class="ri-arrow-left-line"></i> Back to Sign In</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ==========================================================================
+         VIEW 2: MAIN ENTERPRISE DASHBOARD
+         ========================================================================== -->
+    <div id="dashboardViewPage" class="dashboard-view-page" style="display: block;">
+        <!-- ENTERPRISE TOP HEADER BAR -->
+        <header class="ent-official-topbar">
+            <!-- TOP BLUE UTILITY STRIP -->
+            <div class="ent-blue-strip">
+                <div class="ent-blue-strip-inner">
+                    <div class="ent-util-left">
+                        <span class="pulse-dot" style="width: 7px; height: 7px;"></span>
+                        <span>Cluster Status: <strong>Production Healthy • All 5 Regions Online</strong></span>
+                    </div>
+                    <div class="ent-util-links">
+                        <a class="ent-util-link" onclick="App.switchTab('plants')"><i class="ri-global-line"></i> Global Sites</a>
+                        <a class="ent-util-link" onclick="App.switchTab('tms')"><i class="ri-customer-service-2-line"></i> Support Desk</a>
+                        <a class="ent-util-link" onclick="App.switchTab('roadmap')"><i class="ri-git-branch-line"></i> Release v2.0</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAIN ENTERPRISE BRAND BANNER -->
+            <div class="ent-black-banner">
+                <div class="ent-black-banner-inner">
+                    <div class="ent-brand-left">
+                        <div class="ent-brand-text-group">
+                            <span class="ent-brand-title">NEXUS<span style="color: var(--primary-cyan);">PLM</span></span>
+                            <span class="ent-divider">|</span>
+                            <span class="ent-tagline">Enterprise Operations</span>
+                        </div>
+                        <div class="ent-subtext">GLOBAL ENGINEERING &amp; CAx TELEMETRY</div>
+                    </div>
+
+                    <!-- INNOVATIVE PLM CAx CENTERPIECE -->
+                    <div class="ent-brand-center">
+                        <div class="plmcax-innovative-badge">
+                            <div class="plmcax-cyber-icon">PX</div>
+                            <div class="plmcax-innovative-text-group">
+                                <span class="plmcax-innovative-title">PLM CAx</span>
+                                <span class="plmcax-innovative-sub">ENTERPRISE OS • FULL-STACK CONTROL TOWER</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ENTERPRISE EMBLEM ON TOP RIGHT -->
+                    <div class="ent-brand-right">
+                        <div class="ent-corporate-logo">
+                            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="40" height="40" rx="10" fill="url(#topLogoGrad)"/>
+                                <path d="M20 7L31 13.5V26.5L20 33L9 26.5V13.5L20 7Z" stroke="white" stroke-width="2.2" stroke-linejoin="round"/>
+                                <path d="M20 7V20M20 20L31 13.5M20 20L9 13.5M20 20V33" stroke="#38BDF8" stroke-width="1.8" stroke-linejoin="round"/>
+                                <defs>
+                                    <linearGradient id="topLogoGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#1D4ED8"/>
+                                        <stop offset="1" stop-color="#06B6D4"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <span class="ent-wordmark">ENTERPRISE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="app-container">
+
+            <!-- SIDEBAR BACKDROP OVERLAY -->
+            <div class="sidebar-overlay" id="sidebarOverlay" onclick="App.closeSidebar()"></div>
+
+            <!-- COLLAPSIBLE SLIDE-OVER NAVIGATION DRAWER -->
+            <aside class="sidebar">
+                <div class="brand-header">
+                    <div class="plmcax-logo-box">
+                        <div class="brand-logo-icon">PX</div>
+                        <div>
+                            <h1 class="brand-title">NexusPLM</h1>
+                            <div class="brand-subtitle">Enterprise CAx OS</div>
+                        </div>
+                    </div>
+                    <button class="sidebar-close-btn" onclick="App.closeSidebar()">&times;</button>
+                </div>
+
+                <!-- USER SESSION & SIGN OUT -->
+                <div id="userProfileSidebarBtn">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- MAIN NAVIGATION VIEWS -->
+                <div class="sidebar-section-label">Enterprise Modules</div>
+                <ul class="nav-menu">
+                    <li class="nav-item active" data-tab-nav="overview">
+                        <i class="ri-radar-line"></i>
+                        <span>Full Command Center</span>
+                    </li>
+                    <li class="nav-item" data-tab-nav="projects">
+                        <i class="ri-folder-open-line"></i>
+                        <span>Live PLM CAx Projects</span>
+                    </li>
+                    <li class="nav-item" data-tab-nav="tms">
+                        <i class="ri-customer-service-2-line"></i>
+                        <span>Support TMS Analytics</span>
+                    </li>
+                    <li class="nav-item" data-tab-nav="roadmap">
+                        <i class="ri-git-commit-line"></i>
+                        <span>Tech Strategy Roadmap</span>
+                    </li>
+                    <li class="nav-item" data-tab-nav="plants">
+                        <i class="ri-building-4-line"></i>
+                        <span>Global Plants &amp; Sites</span>
+                    </li>
+                </ul>
+
+                <!-- TCUA BRANCHES SUB-MENU -->
+                <div class="sidebar-section-label">TCUA Branch Filter</div>
+                <ul class="nav-menu">
+                    <li class="branch-nav-item active" data-branch-nav="all">
+                        <i class="ri-apps-2-line"></i>
+                        <span>All TCUA Branches</span>
+                    </li>
+                    <li class="branch-nav-item" data-branch-nav="plm">
+                        <i class="ri-shape-2-line"></i>
+                        <span>PLM Branch (Core / AWC)</span>
+                    </li>
+                    <li class="branch-nav-item" data-branch-nav="catia">
+                        <i class="ri-box-3-line"></i>
+                        <span>CATIA in PLM Branch</span>
+                    </li>
+                    <li class="branch-nav-item" data-branch-nav="digital-mfg">
+                        <i class="ri-settings-4-line"></i>
+                        <span>Digital Manufacturing</span>
+                    </li>
+                    <li class="branch-nav-item" data-branch-nav="cae-sim">
+                        <i class="ri-cpu-line"></i>
+                        <span>CAE &amp; Simulation Branch</span>
+                    </li>
+                </ul>
+
+                <div class="sidebar-footer">
+                    <div class="status-badge-live">
+                        <div class="pulse-dot"></div>
+                        <span>NexusPLM OS v2.0 • Live</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN FULL-WIDTH WRAPPER -->
+            <div class="main-wrapper">
+
+                <!-- TOP STICKY HEADER WITH MENU BUTTON -->
+                <header class="top-header">
+                    <div class="header-left-group">
+                        <button class="hamburger-btn" onclick="App.toggleSidebar()" title="Open Navigation Drawer">
+                            <i class="ri-menu-line"></i>
+                        </button>
+                    </div>
+
+                    <div class="header-search">
+                        <i class="ri-search-line"></i>
+                        <input type="text" id="globalSearchInput" placeholder="Search PLM CAx projects (AWC, TCE Sunset, MPP, PR, CATIA)...">
+                    </div>
+
+                    <div class="header-actions">
+                        <button class="btn-action btn-primary" onclick="App.openAddProjectModal()">
+                            <i class="ri-add-circle-line"></i> Create New Project
+                        </button>
+
+                        <button class="btn-action" id="themeToggleBtn" onclick="App.toggleTheme()">
+                            <i class="ri-sun-line" style="color: var(--accent-orange);"></i> <span>Light Mode</span>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- PAGE CONTENT BODY -->
+                <main class="content-body">
+
+                    <!-- SECTION 1: OVERVIEW & CONTROL TOWER -->
+                    <section id="sec-overview" class="tab-content-section" style="display: block;">
+
+                        <!-- CONTROL TOWER REAL-TIME SYSTEM HEALTH GAUGES -->
+                        <div class="control-tower-section">
+                            <div class="control-tower-card">
+                                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+                                    <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);"><i class="ri-radar-line" style="color: var(--primary-cyan);"></i> System Performance &amp; Control Tower Gauges</h3>
+                                    <span style="font-size: 0.75rem; color: var(--accent-green); font-weight: 700;"><i class="ri-checkbox-circle-fill"></i> All 16 Clusters Operational</span>
+                                </div>
+                                <div class="control-gauges-grid" id="controlTowerHealthContainer">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- EXECUTIVE SUMMARY KPI CARDS -->
+                        <div class="kpi-grid" id="kpiCardsContainer">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </section>
+
+                    <!-- SECTION 2: LIVE PROJECTS SECTION -->
+                    <section id="sec-projects" class="tab-content-section" style="display: block; margin-top: 2rem;">
+
+                        <div class="section-title-group">
+                            <div>
+                                <h2 class="section-h2">
+                                    <i class="ri-pie-chart-box-line" style="color: var(--primary-cyan);"></i>
+                                    <span id="currentBranchTitle">Live PLM CAx Enterprise Projects</span>
+                                </h2>
+                                <p class="section-sub">Click on any project card or chart to inspect team lead details, assigned members, milestones &amp; open issues.</p>
+                            </div>
+
+                            <!-- VIEW MODE SWITCHER (GRID vs EXECUTIVE TABLE) -->
+                            <div class="view-mode-switcher">
+                                <button class="view-mode-btn active" id="viewModeGridBtn" onclick="App.setViewMode('grid')">
+                                    <i class="ri-grid-fill"></i> Grid View
+                                </button>
+                                <button class="view-mode-btn" id="viewModeListBtn" onclick="App.setViewMode('list')">
+                                    <i class="ri-table-fill"></i> Executive Table
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Projects Grid Container -->
+                        <div class="projects-grid" id="projectsGrid">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </section>
+
+                    <!-- SECTION 3: SUPPORT TMS SECTION -->
+                    <section id="sec-tms" class="tab-content-section" style="display: block; margin-top: 2rem;">
+                        <div class="section-title-group">
+                            <div>
+                                <h2 class="section-h2"><i class="ri-customer-service-fill" style="color: var(--brand-blue);"></i> Support TMS (Ticket Management System)</h2>
+                                <p class="section-sub">Real-time incident &amp; support volume analytics categorized by status, priority, module, and SLA compliance.</p>
+                            </div>
+                            <button class="btn-action btn-primary" onclick="App.openAddTicketModal()">
+                                <i class="ri-ticket-2-line"></i> Log Support Ticket
+                            </button>
+                        </div>
+
+                        <!-- 4 TMS Pie / Donut Charts Grid -->
+                        <div class="tms-dashboard-grid">
+                            <div class="tms-chart-card">
+                                <h3><i class="ri-pie-chart-line"></i> Ticket Status Distribution</h3>
+                                <div class="pie-chart-wrapper">
+                                    <canvas id="tmsStatusChart"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="tms-chart-card">
+                                <h3><i class="ri-donut-chart-line"></i> Priority &amp; Severity Breakdown</h3>
+                                <div class="pie-chart-wrapper">
+                                    <canvas id="tmsPriorityChart"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="tms-chart-card">
+                                <h3><i class="ri-apps-line"></i> Module Wise Ticket Volume</h3>
+                                <div class="pie-chart-wrapper">
+                                    <canvas id="tmsModuleChart"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="tms-chart-card">
+                                <h3><i class="ri-shield-check-line"></i> Resolution SLA Compliance</h3>
+                                <div class="pie-chart-wrapper">
+                                    <canvas id="tmsSlaChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Support Team Leads Roster -->
+                        <div class="support-leads-container">
+                            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);"><i class="ri-user-heart-line" style="color: var(--primary-cyan);"></i> PLM CAx Support Escalation Leads</h3>
+                            <div class="leads-flex-row" id="tmsSupportLeads">
+                                <!-- Rendered dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Live Incident Ticket Queue Table -->
+                        <div class="ticket-table-container">
+                            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);"><i class="ri-list-check-2" style="color: var(--brand-blue);"></i> Active Incident Feed</h3>
+                            <table class="ticket-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ticket ID</th>
+                                        <th>Summary Description</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Module</th>
+                                        <th>Assigned Lead</th>
+                                        <th>SLA Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tmsTicketTableBody">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- SECTION 4: STRATEGY ROADMAP SECTION -->
+                    <section id="sec-roadmap" class="tab-content-section" style="display: block; margin-top: 2rem;">
+                        <div class="section-title-group">
+                            <div>
+                                <h2 class="section-h2"><i class="ri-git-commit-fill" style="color: var(--accent-purple);"></i> Technology Strategy &amp; Product Roadmap</h2>
+                                <p class="section-sub">Quarterly milestones, TCUA upgrades, 3DEXPERIENCE integration, and cloud migrations.</p>
+                            </div>
+                        </div>
+
+                        <div class="roadmap-timeline" id="roadmapTimelineContainer">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </section>
+
+                    <!-- SECTION 5: GLOBAL PLANTS SECTION -->
+                    <section id="sec-plants" class="tab-content-section" style="display: block; margin-top: 2rem;">
+                        <div class="section-title-group">
+                            <div>
+                                <h2 class="section-h2"><i class="ri-building-4-fill" style="color: var(--accent-green);"></i> Global Manufacturing Plants &amp; R&amp;D Sites</h2>
+                                <p class="section-sub">Live telemetry, active CAD seats, node latency, and site lead contact information.</p>
+                            </div>
+                        </div>
+
+                        <div class="plants-grid" id="plantsGridContainer">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </section>
+
+                </main>
+
+                <!-- ENTERPRISE FOOTER -->
+                <footer class="ent-official-footer">
+                    <div class="ent-footer-blue-banner">
+                        <div class="ent-footer-inner">
+                            <div class="ent-footer-brand">
+                                <div class="ent-footer-brand-title">
+                                    <span class="ent-bold">NEXUSPLM</span>
+                                    <span class="ent-sep">|</span>
+                                    <span class="ent-tag">Enterprise Engineering Intelligence</span>
+                                </div>
+                                <div class="ent-footer-sub">Full-Stack PLM &amp; CAx Operations Platform</div>
+                            </div>
+
+                            <div class="ent-footer-social-group">
+                                <div class="ent-get-in-touch-title">Architecture &amp; Links</div>
+                                <div class="ent-social-icons">
+                                    <a href="#sec-overview" onclick="App.switchTab('overview')" class="social-circle-btn" title="Control Tower"><i class="ri-radar-line"></i></a>
+                                    <a href="#sec-projects" onclick="App.switchTab('projects')" class="social-circle-btn" title="Projects"><i class="ri-folder-3-line"></i></a>
+                                    <a href="#sec-tms" onclick="App.switchTab('tms')" class="social-circle-btn" title="Support TMS"><i class="ri-customer-service-2-line"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ent-bottom-bar">
+                        <div class="ent-bottom-inner">
+                            <div>
+                                <div class="ent-bottom-headline">NexusPLM Full-Stack Enterprise Dashboard &copy; 2026</div>
+                                <div class="ent-bottom-subtext">Node.js + Express REST API • Persistent JSON Storage • Responsive SVG Analytics</div>
+                            </div>
+
+                            <div class="ent-bottom-actions">
+                                <button class="btn-pref-accept" onclick="App.showToast('Session preferences saved!')">Save Preferences</button>
+                                <button class="btn-pref-decline" onclick="App.logout()"><i class="ri-logout-box-r-line"></i> Lock / Sign Out</button>
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE PROJECT / TICKET MODAL -->
+    <div class="modal-overlay" id="projectModalOverlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div>
+                    <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--primary-cyan); font-weight: 700; letter-spacing: 0.8px;">NexusPLM Enterprise Inspector</span>
+                    <h2 id="modalProjectTitle" style="font-size: 1.35rem; font-weight: 800; color: var(--text-primary);">Details</h2>
+                </div>
+                <button class="modal-close-btn" onclick="App.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalContentBody">
+                <!-- Rendered dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Application JavaScript Bundles -->
+    <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
